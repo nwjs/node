@@ -8,7 +8,15 @@
 // For now most of Node.js uses legacy trace events.
 #define PERFETTO_ENABLE_LEGACY_TRACE_EVENTS 1
 
+#if defined(BUILDING_NW_NODE)
+// nwjs: build against Chromium's perfetto (//third_party/perfetto) rather than
+// the SDK amalgamation in deps/perfetto. Chromium's copy is what libnw.so and
+// libv8_libplatform are compiled against, and linking both duplicates
+// perfetto::base::* and the client API.
+#include "perfetto/tracing.h"
+#else
 #include "perfetto.h"
+#endif
 
 #define TRACING_CATEGORY_NODE "node"
 #define TRACING_CATEGORY_NODE1(one) TRACING_CATEGORY_NODE "." #one

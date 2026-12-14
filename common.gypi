@@ -754,7 +754,6 @@
           'V8_DISALLOW_JS_IN_API_INTERRUPTS_IS_CHECKED',
           'V8_USE_PERFETTO',
           'V8_USE_PERFETTO_JSON_EXPORT',
-          'V8_SUPPORT_LA57',
           'V8_HAVE_TARGET_OS',
           'V8_TARGET_OS_LINUX',
         ],

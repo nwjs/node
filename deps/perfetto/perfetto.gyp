@@ -29,6 +29,26 @@
         ['OS=="win"', {
           'defines': [ 'WIN32_LEAN_AND_MEAN' ],
         }],
+        # nwjs: when node is built as part of nw, compile against Chromium's
+        # perfetto instead of the bundled SDK amalgamation. Chromium's copy is
+        # built by //third_party/perfetto:libperfettonode as <(LIBPERFETTO) and
+        # is the one libnw.so/libv8_libplatform were compiled against; it also
+        # already provides perfetto::base::*, the client API and the trace
+        # processor, so linking the amalgamation as well duplicates them.
+        # The library itself is added to the link by node.gypi, next to
+        # <(V8_PLTFRM).
+        ['building_nw==1', {
+          'sources!': [ '<@(perfetto_sdk_sources)' ],
+          'direct_dependent_settings': {
+            # Mirrors the include set Chromium uses for perfetto objects.
+            'include_dirs': [
+              '<(PRODUCT_DIR)/../../third_party/perfetto',
+              '<(PRODUCT_DIR)/../../third_party/perfetto/include',
+              '<(PRODUCT_DIR)/../nw/gen/third_party/perfetto',
+              '<(PRODUCT_DIR)/../nw/gen/third_party/perfetto/build_config',
+            ],
+          },
+        }],
       ],
     },
   ]

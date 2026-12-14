@@ -391,9 +391,22 @@
                       '<(LIBABSL)',
                       '-Wl,--no-whole-archive' ]
     }],
+    # nwjs: libnode.so carries V8's libplatform and perfetto itself. Nothing in
+    # Chromium references v8::platform, so with the (upstream) removal of
+    # --whole-archive from Chromium's solink tool neither libv8_libplatform.a nor
+    # libperfettonode.a is force-loaded into libnw.so any more, and
+    # v8::platform::NewDefaultJobHandle (used by src/node_platform.cc) plus the
+    # perfetto symbols that v8_libplatform/tracing-controller.o needs are no
+    # longer exported from there. Node is built against Chromium's perfetto
+    # (deps/perfetto/perfetto.gyp points at //third_party/perfetto headers), so
+    # this mirrors what the mac branch force_loads and what node.dll links as
+    # <(PRODUCT_DIR)/../nw/obj/v8/v8_libplatform.lib and libperfettonode.lib.
     [ 'OS=="linux" and component != "shared_library"', {
           'ldflags': [ '-L<(PRODUCT_DIR)/../nw/lib/', '-lnw',
                       '-Wl,--whole-archive',
+                      '<(V8_LIBBASE)',
+                      '<(V8_PLTFRM)',
+                      '<(LIBPERFETTO)',
                       '<(LIBCXX)',
                       '<(LIBABSL)',
                       '-Wl,--no-whole-archive'
